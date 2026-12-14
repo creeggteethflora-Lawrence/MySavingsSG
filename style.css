@@ -1,0 +1,72 @@
+/* MySavings SG - Main Design */
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f7f6;
+    margin: 0;
+    padding: 20px;
+    color: #333333;
+}
+
+h1 {
+    color: #167d55;
+    text-align: center;
+}
+
+p {
+    text-align: center;
+    color: #666666;
+}
+/* Financial Dashboard */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.summary-card {
+    padding: 18px;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.summary-card h3 {
+    font-size: 14px;
+    margin-top: 0;
+    color: #555555;
+}
+
+.summary-card p {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.income-card {
+    border-left: 5px solid #26965B;
+}
+
+.expense-card {
+    border-left: 5px solid #D9534F;
+}
+
+.balance-card {
+    border-left: 5px solid #3978C6;
+}
+
+.accumulated-card {
+    border-left: 5px solid #26965B;
+}
+
+/* Mobile screen adjustment */
+
+@media (max-width: 480px) {
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+}

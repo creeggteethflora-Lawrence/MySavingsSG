@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySavings SG</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#167d55">
+
+</head>
+<body>
+
+    <h1>MySavings SG</h1>
+    <p>Your Personal Monthly Savings Tracker</p>
+    <hr>
+    <h2>Select Month</h2>
+
+<label>Choose Month</label>
+<input type="month" id="selectedMonth">
+
+<h2>Monthly Income</h2>
+
+<label>Monthly Salary (SGD)</label>
+<input type="number" id="salary" placeholder="Enter your salary">
+
+<label>Additional Income (SGD)</label>
+<input type="number" id="additionalIncome" placeholder="Enter additional income">
+
+<button onclick="calculateSavings()">Calculate Savings</button>
+
+<h2>Monthly Expenses</h2>
+<label>Expense Category</label>
+
+<select id="category">
+    <option value="Food & Drinks">Food & Drinks</option>
+    <option value="Transport">Transport</option>
+    <option value="Utilities">Utilities Bills</option>
+    <option value="Medical">Medical</option>
+    <option value="Personal Grooming">Personal Grooming</option>
+    <option value="Shopping">Shopping</option>
+    <option value="Others">Others</option>
+</select>
+
+<label>Expense Amount (SGD)</label>
+<input type="number" id="expenseAmount" placeholder="Enter expense amount">
+
+<label>Expense Description</label>
+<input type="text" id="description" placeholder="Example: Lunch, MRT, electricity">
+
+<button onclick="addExpense()">Add Expense</button>
+<hr>
+
+<h2>Expense Breakdown</h2>
+
+<div id="expenseBreakdown"></div>
+<h2>Expense Records</h2>
+
+<ul id="expenseList"></ul>
+<hr>
+
+<hr>
+
+<h2>Financial Dashboard</h2>
+
+<div class="dashboard">
+
+    <div class="summary-card income-card">
+        <h3>Total Income</h3>
+        <p>S$<span id="totalIncome">0.00</span></p>
+    </div>
+
+    <div class="summary-card expense-card">
+        <h3>Total Expenses</h3>
+        <p>S$<span id="totalExpenses">0.00</span></p>
+    </div>
+
+    <div class="summary-card balance-card">
+        <h3>Monthly Balance</h3>
+        <p>S$<span id="balance">0.00</span></p>
+    </div>
+
+    <div class="summary-card accumulated-card">
+        <h3>Accumulated Savings</h3>
+        <p>S$<span id="accumulatedSavings">0.00</span></p>
+    </div>
+
+
+<hr>
+
+<hr>
+
+<h2>Accumulated Savings</h2>
+
+<h2>S$<span id="accumulatedSavings">0.00</span></h2>
+<button onclick="exportCSV()">Download Financial Records (CSV)</button>
+<h2>Monthly History</h2>
+
+<div id="monthlyHistory"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
