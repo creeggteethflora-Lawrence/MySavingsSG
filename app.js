@@ -1,19 +1,58 @@
-// MySavings SG - Financial Calculator
+// ==========================================
+// MySavings SG - Main Application
+// ==========================================
 
 let monthlyRecords = {};
-
 let expenses = [];
-
 let currentMonth = "";
 
-// Save information inside the browser
-function saveData() {
+// Category colours for reports
+const categoryColors = {
+    "Food & Drinks": "#E89B45",
+    "Transport": "#4D91D1",
+    "Utilities": "#8B78C8",
+    "Medical": "#D96C75",
+    "Personal Grooming": "#D78AB5",
+    "Shopping": "#4FAE91",
+    "Others": "#929BA5"
+};
 
+const categories = Object.keys(categoryColors);
+
+// ==========================================
+// Screen Navigation
+// ==========================================
+
+function showScreen(screenName) {
+    document.querySelectorAll(".app-screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    const selectedScreen = document.getElementById(screenName + "Screen");
+
+    if (selectedScreen) {
+        selectedScreen.classList.add("active");
+    }
+
+    const navScreens = ["home", "income", "expenses", "reports", "more"];
+
+    document.querySelectorAll(".nav-button").forEach((button, index) => {
+        button.classList.toggle("active", navScreens[index] === screenName);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ==========================================
+// Save and Load Data
+// ==========================================
+
+function saveData() {
     if (!currentMonth) return;
 
     monthlyRecords[currentMonth] = {
-        salary: document.getElementById("salary").value,
-        additionalIncome: document.getElementById("additionalIncome").value,
+        salary: Number(document.getElementById("salary").value) || 0,
+        additionalIncome: Number(document.getElementById("additionalIncome").value) || 0,
         expenses: expenses
     };
 
@@ -23,361 +62,123 @@ function saveData() {
     );
 }
 
-// Load previously saved information
 function loadData() {
+    const savedData = localStorage.getItem("mySavingsSG_monthly");
 
-    let savedMonthlyData =
-        localStorage.getItem("mySavingsSG_monthly");
-
-    if (savedMonthlyData) {
-
-        monthlyRecords = JSON.parse(savedMonthlyData);
-
+    if (savedData) {
+        try {
+            monthlyRecords = JSON.parse(savedData) || {};
+        } catch (error) {
+            console.error("Unable to read saved monthly records:", error);
+            monthlyRecords = {};
+        }
     } else {
-
-        // Transfer the old saved records
-        let oldData = localStorage.getItem("mySavingsSG");
+        // Migrate records from the earlier version
+        const oldData = localStorage.getItem("mySavingsSG");
 
         if (oldData) {
+            try {
+                const oldRecord = JSON.parse(oldData);
 
-            let previousData = JSON.parse(oldData);
-
-            monthlyRecords[currentMonth] = {
-                salary: previousData.salary || "",
-                additionalIncome: previousData.additionalIncome || "",
-                expenses: previousData.expenses || []
-            };
-
-            localStorage.setItem(
-                "mySavingsSG_monthly",
-                JSON.stringify(monthlyRecords)
-            );
+                if (currentMonth) {
+                    monthlyRecords[currentMonth] = {
+                        salary: Number(oldRecord.salary) || 0,
+                        additionalIncome: Number(oldRecord.additionalIncome) || 0,
+                        expenses: Array.isArray(oldRecord.expenses)
+                            ? oldRecord.expenses
+                            : []
+                    };
+                }
+            } catch (error) {
+                console.error("Unable to migrate old records:", error);
+            }
         }
     }
 
-    let monthData = monthlyRecords[currentMonth];
+    // Make sure every month's expenses are stored as an array
+    Object.keys(monthlyRecords).forEach(month => {
+        if (!Array.isArray(monthlyRecords[month].expenses)) {
+            monthlyRecords[month].expenses = [];
+        }
+    });
 
-    if (monthData) {
+    const record = monthlyRecords[currentMonth] || {
+        salary: 0,
+        additionalIncome: 0,
+        expenses: []
+    };
 
-        document.getElementById("salary").value =
-            monthData.salary;
+    document.getElementById("salary").value = record.salary || "";
+    document.getElementById("additionalIncome").value =
+        record.additionalIncome || "";
 
-        document.getElementById("additionalIncome").value =
-            monthData.additionalIncome;
-
-        expenses = monthData.expenses || [];
-
-    } else {
-
-        document.getElementById("salary").value = "";
-
-        document.getElementById("additionalIncome").value = "";
-
-        expenses = [];
-    }
+    expenses = Array.isArray(record.expenses)
+        ? record.expenses
+        : [];
 
     renderExpenses();
 }
-// Display monthly financial history
-function renderMonthlyHistory() {
 
-    let historyContainer =
-        document.getElementById("monthlyHistory");
+// ==========================================
+// Financial Calculations
+// ==========================================
 
-    historyContainer.innerHTML = "";
-
-    let months = Object.keys(monthlyRecords).sort().reverse();
-
-    months.forEach(function(month) {
-
-        let record = monthlyRecords[month];
-
-        let income =
-            Number(record.salary || 0) +
-            Number(record.additionalIncome || 0);
-
-        let expensesTotal = 0;
-
-        record.expenses.forEach(function(expense) {
-            expensesTotal += expense.amount;
-        });
-
-        let balance = income - expensesTotal;
-
-        let monthDate = new Date(
-            Number(month.substring(0, 4)),
-            Number(month.substring(5, 7)) - 1
-        );
-
-        let monthName = monthDate.toLocaleDateString(
-            "en-SG",
-            { month: "long", year: "numeric" }
-        );
-
-        let entry = document.createElement("div");
-
-        entry.style.border = "1px solid #cccccc";
-        entry.style.padding = "12px";
-        entry.style.marginBottom = "10px";
-        entry.style.borderRadius = "8px";
-
-        let heading = document.createElement("h3");
-        heading.textContent = monthName;
-
-        let incomeText = document.createElement("p");
-        incomeText.textContent =
-            "Total Income: S$" + income.toFixed(2);
-
-        let expenseText = document.createElement("p");
-        expenseText.textContent =
-            "Total Expenses: S$" + expensesTotal.toFixed(2);
-
-        let balanceText = document.createElement("p");
-        balanceText.textContent =
-            "Remaining Savings: S$" + balance.toFixed(2);
-
-        entry.appendChild(heading);
-        entry.appendChild(incomeText);
-        entry.appendChild(expenseText);
-        entry.appendChild(balanceText);
-
-        historyContainer.appendChild(entry);
-
-    });
-}
-// Display expense breakdown by category
-function renderExpenseBreakdown() {
-
-    let container =
-        document.getElementById("expenseBreakdown");
-
-    container.innerHTML = "";
-
-    let categoryTotals = {};
-
-    // Group expenses by category
-    expenses.forEach(function(expense) {
-
-        if (!categoryTotals[expense.category]) {
-            categoryTotals[expense.category] = 0;
-        }
-
-        categoryTotals[expense.category] += expense.amount;
-
-    });
-
-    let totalExpenses = Object.values(categoryTotals)
-        .reduce(function(total, amount) {
-            return total + amount;
-        }, 0);
-
-    // Display each category
-    Object.keys(categoryTotals).forEach(function(category) {
-
-        let amount = categoryTotals[category];
-
-        let percentage = totalExpenses > 0
-            ? (amount / totalExpenses) * 100
-            : 0;
-
-        let item = document.createElement("div");
-
-        item.style.marginBottom = "15px";
-
-        let heading = document.createElement("p");
-
-        heading.textContent =
-            category + " — S$" + amount.toFixed(2);
-
-        item.appendChild(heading);
-
-        let barBackground = document.createElement("div");
-
-        barBackground.style.backgroundColor = "#e0e0e0";
-        barBackground.style.height = "10px";
-        barBackground.style.borderRadius = "10px";
-        barBackground.style.overflow = "hidden";
-
-        let bar = document.createElement("div");
-
-        bar.style.backgroundColor = "#26965B";
-        bar.style.height = "10px";
-        bar.style.width = percentage + "%";
-        bar.style.borderRadius = "10px";
-
-        barBackground.appendChild(bar);
-
-        item.appendChild(barBackground);
-
-        container.appendChild(item);
-
-    });
-
-    if (totalExpenses === 0) {
-
-        container.textContent = "No expenses recorded for this month.";
-
-    }
-}
-// Calculate accumulated savings across all months
-function calculateAccumulatedSavings() {
-
-    let accumulatedSavings = 0;
-
-    Object.keys(monthlyRecords).forEach(function(month) {
-
-        let record = monthlyRecords[month];
-
-        let income =
-            Number(record.salary || 0) +
-            Number(record.additionalIncome || 0);
-
-        let totalExpenses = 0;
-
-        record.expenses.forEach(function(expense) {
-            totalExpenses += expense.amount;
-        });
-
-        let monthlyBalance = income - totalExpenses;
-
-        accumulatedSavings += monthlyBalance;
-
-    });
-
-    document.getElementById("accumulatedSavings").textContent =
-        accumulatedSavings.toFixed(2);
-}
-
-
-
-// Display expense records with Edit and Delete buttons
-function renderExpenses() {
-
-    let expenseList =
-        document.getElementById("expenseList");
-
-    expenseList.innerHTML = "";
-
-    expenses.forEach(function(expense, index) {
-
-        let newExpense = document.createElement("li");
-
-        newExpense.style.marginBottom = "12px";
-
-        let expenseText = document.createElement("span");
-
-        expenseText.textContent =
-            expense.category + " - " +
-            expense.description + " - S$" +
-            expense.amount.toFixed(2) + " ";
-
-        // Edit button
-        let editButton = document.createElement("button");
-
-        editButton.textContent = "Edit";
-
-        editButton.onclick = function() {
-
-            let newAmount = prompt(
-                "Enter corrected expense amount:",
-                expense.amount
-            );
-
-            if (newAmount === null) return;
-
-            let amount = Number(newAmount);
-
-            if (!Number.isFinite(amount) || amount <= 0) {
-                alert("Please enter a valid amount.");
-                return;
-            }
-
-            let newDescription = prompt(
-                "Enter corrected description:",
-                expense.description
-            );
-
-            if (newDescription === null) return;
-
-            expense.amount = amount;
-            expense.description = newDescription.trim();
-
-            renderExpenses();
-            calculateSavings();
-
-        };
-
-        // Delete button
-        let deleteButton = document.createElement("button");
-
-        deleteButton.textContent = "Delete";
-
-        deleteButton.onclick = function() {
-
-            let confirmDelete = confirm(
-                "Are you sure you want to delete this expense?"
-            );
-
-            if (confirmDelete) {
-
-                expenses.splice(index, 1);
-
-                renderExpenses();
-                calculateSavings();
-
-            }
-
-        };
-
-        newExpense.appendChild(expenseText);
-        newExpense.appendChild(editButton);
-        newExpense.appendChild(deleteButton);
-
-        expenseList.appendChild(newExpense);
-
-    });
-}
-// Calculate total income and savings
 function calculateSavings() {
+    const salary =
+        Number(document.getElementById("salary").value) || 0;
 
-    let salary = Number(document.getElementById("salary").value) || 0;
+    const additionalIncome =
+        Number(document.getElementById("additionalIncome").value) || 0;
 
-    let additionalIncome = Number(document.getElementById("additionalIncome").value) || 0;
+    const totalIncome = salary + additionalIncome;
 
-    let totalIncome = salary + additionalIncome;
+    const totalExpenses = expenses.reduce((total, expense) => {
+        return total + (Number(expense.amount) || 0);
+    }, 0);
 
-    let totalExpenses = 0;
+    const balance = totalIncome - totalExpenses;
 
-    expenses.forEach(function(expense) {
-        totalExpenses += expense.amount;
-    });
+    // Main dashboard
+    document.getElementById("totalIncome").textContent =
+        totalIncome.toFixed(2);
 
-    let balance = totalIncome - totalExpenses;
+    document.getElementById("totalExpenses").textContent =
+        totalExpenses.toFixed(2);
 
-    document.getElementById("totalIncome").textContent = totalIncome.toFixed(2);
+    document.getElementById("balance").textContent =
+        balance.toFixed(2);
 
-    document.getElementById("totalExpenses").textContent = totalExpenses.toFixed(2);
+    // Reports screen
+    document.getElementById("reportIncome").textContent =
+        totalIncome.toFixed(2);
 
-    document.getElementById("balance").textContent = balance.toFixed(2);
+    document.getElementById("reportExpenses").textContent =
+        totalExpenses.toFixed(2);
+
+    document.getElementById("reportBalance").textContent =
+        balance.toFixed(2);
 
     saveData();
+    renderExpenseBreakdown();
+    renderExpensePieChart();
     renderMonthlyHistory();
     calculateAccumulatedSavings();
-    renderExpenseBreakdown();
-
- 
 }
 
-// Add a new expense
+// ==========================================
+// Add an Expense
+// ==========================================
+
 function addExpense() {
+    const category = document.getElementById("category").value;
 
-    let category = document.getElementById("category").value;
+    const amount =
+        Number(document.getElementById("expenseAmount").value);
 
-    let amount = Number(document.getElementById("expenseAmount").value);
+    const description =
+        document.getElementById("description").value.trim();
 
-    let description = document.getElementById("description").value;
-
-    if (amount <= 0 || !Number.isFinite(amount)) {
+    if (!amount || amount <= 0) {
         alert("Please enter a valid expense amount.");
         return;
     }
@@ -385,175 +186,494 @@ function addExpense() {
     expenses.push({
         category: category,
         amount: amount,
-        description: description
+        description: description || category
     });
 
     document.getElementById("expenseAmount").value = "";
     document.getElementById("description").value = "";
 
     renderExpenses();
-
     calculateSavings();
 }
 
-// Start the application
-// Start the application
-let selectedMonth = document.getElementById("selectedMonth");
+// ==========================================
+// Display Expense Records
+// ==========================================
 
-let currentDate = new Date();
+function renderExpenses() {
+    const expenseList = document.getElementById("expenseList");
 
-currentMonth = currentDate.getFullYear() + "-" +
-    String(currentDate.getMonth() + 1).padStart(2, "0");
+    expenseList.innerHTML = "";
 
-selectedMonth.value = currentMonth;
-
-// Load records when a different month is selected
-selectedMonth.addEventListener("change", function() {
-
-    currentMonth = selectedMonth.value;
-
-    loadData();
-
-    calculateSavings();
-
-});
-
-// Start the application
-loadData();
-calculateSavings();
-// Register service worker
-
-if ("serviceWorker" in navigator) {
-
-    window.addEventListener("load", function() {
-
-        navigator.serviceWorker.register("./service-worker.js")
-
-            .then(function(registration) {
-                console.log("Service Worker registered successfully");
-            })
-
-            .catch(function(error) {
-                console.log("Service Worker registration failed:", error);
-            });
-
-    });
-
-}
-// Export all monthly financial records to CSV
-function exportCSV() {
-
-    let csvRows = [];
-
-    // CSV column headings
-    csvRows.push([
-        "Month",
-        "Salary",
-        "Additional Income",
-        "Category",
-        "Description",
-        "Expense Amount",
-        "Total Income",
-        "Total Expenses",
-        "Monthly Balance"
-    ]);
-
-    // Prepare every month's records
-    Object.keys(monthlyRecords).sort().forEach(function(month) {
-
-        let record = monthlyRecords[month];
-
-        let salary = Number(record.salary || 0);
-        let additionalIncome = Number(record.additionalIncome || 0);
-
-        let totalIncome = salary + additionalIncome;
-
-        let totalExpenses = (record.expenses || []).reduce(
-            function(total, expense) {
-                return total + Number(expense.amount || 0);
-            }, 0
-        );
-
-        let balance = totalIncome - totalExpenses;
-
-        // Include one row for each expense
-        if (record.expenses && record.expenses.length > 0) {
-
-            record.expenses.forEach(function(expense) {
-
-                csvRows.push([
-                    month,
-                    salary.toFixed(2),
-                    additionalIncome.toFixed(2),
-                    expense.category,
-                    expense.description,
-                    Number(expense.amount).toFixed(2),
-                    totalIncome.toFixed(2),
-                    totalExpenses.toFixed(2),
-                    balance.toFixed(2)
-                ]);
-
-            });
-
-        } else {
-
-            // Include months without expenses
-            csvRows.push([
-                month,
-                salary.toFixed(2),
-                additionalIncome.toFixed(2),
-                "",
-                "",
-                "0.00",
-                totalIncome.toFixed(2),
-                totalExpenses.toFixed(2),
-                balance.toFixed(2)
-            ]);
-
-        }
-
-    });
-
-    // Format values safely for CSV
-    function formatCSV(value) {
-
-        let text = String(value ?? "");
-
-        // Prevent spreadsheet formula interpretation
-        if (/^[=+\-@]/.test(text)) {
-            text = "'" + text;
-        }
-
-        return '"' + text.replace(/"/g, '""') + '"';
+    if (expenses.length === 0) {
+        const message = document.createElement("li");
+        message.textContent = "No expenses recorded for this month yet.";
+        expenseList.appendChild(message);
+        return;
     }
 
-    let csvContent = csvRows.map(function(row) {
+    expenses.forEach((expense, index) => {
+        const item = document.createElement("li");
 
-        return row.map(formatCSV).join(",");
+        const details = document.createElement("span");
+        details.textContent =
+            `${expense.category} — ${expense.description || ""} — S$${(Number(expense.amount) || 0).toFixed(2)}`;
 
-    }).join("\r\n");
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.type = "button";
 
-    // Create downloadable file
-    let file = new Blob(
+        editButton.addEventListener("click", () => {
+            const newAmount = prompt(
+                "Enter the revised amount:",
+                expense.amount
+            );
+
+            if (newAmount === null) return;
+
+            const revisedAmount = Number(newAmount);
+
+            if (!Number.isFinite(revisedAmount) || revisedAmount <= 0) {
+                alert("Please enter a valid amount.");
+                return;
+            }
+
+            const newDescription = prompt(
+                "Enter the revised description:",
+                expense.description || ""
+            );
+
+            if (newDescription === null) return;
+
+            expenses[index].amount = revisedAmount;
+            expenses[index].description = newDescription.trim();
+
+            renderExpenses();
+            calculateSavings();
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.type = "button";
+
+        deleteButton.addEventListener("click", () => {
+            if (confirm("Are you sure you want to delete this expense?")) {
+                expenses.splice(index, 1);
+                renderExpenses();
+                calculateSavings();
+            }
+        });
+
+        item.appendChild(details);
+        item.appendChild(editButton);
+        item.appendChild(deleteButton);
+
+        expenseList.appendChild(item);
+    });
+}
+
+// ==========================================
+// Expense Breakdown
+// ==========================================
+
+function renderExpenseBreakdown() {
+    const container = document.getElementById("expenseBreakdown");
+
+    container.innerHTML = "";
+
+    const totals = {};
+
+    expenses.forEach(expense => {
+        const category = expense.category || "Others";
+        totals[category] =
+            (totals[category] || 0) + (Number(expense.amount) || 0);
+    });
+
+    const totalExpenses = Object.values(totals)
+        .reduce((sum, amount) => sum + amount, 0);
+
+    if (totalExpenses === 0) {
+        container.textContent = "Your expense breakdown will appear here.";
+        return;
+    }
+
+    Object.entries(totals).forEach(([category, amount]) => {
+        const percentage = (amount / totalExpenses) * 100;
+
+        const row = document.createElement("div");
+        row.className = "breakdown-row";
+
+        const heading = document.createElement("div");
+        heading.className = "breakdown-heading";
+
+        const name = document.createElement("span");
+        name.textContent = category;
+
+        const value = document.createElement("span");
+        value.textContent =
+            `S$${amount.toFixed(2)} (${percentage.toFixed(1)}%)`;
+
+        heading.appendChild(name);
+        heading.appendChild(value);
+
+        const track = document.createElement("div");
+        track.className = "breakdown-track";
+
+        const bar = document.createElement("div");
+        bar.className = "breakdown-bar";
+        bar.style.width = percentage + "%";
+        bar.style.backgroundColor =
+            categoryColors[category] || categoryColors["Others"];
+
+        track.appendChild(bar);
+        row.appendChild(heading);
+        row.appendChild(track);
+
+        container.appendChild(row);
+    });
+}
+
+// ==========================================
+// Interactive Expense Pie / Donut Chart
+// ==========================================
+
+function renderExpensePieChart() {
+    const container = document.getElementById("expensePieChart");
+
+    container.innerHTML = "";
+
+    const totals = {};
+
+    expenses.forEach(expense => {
+        const category = expense.category || "Others";
+        totals[category] =
+            (totals[category] || 0) + (Number(expense.amount) || 0);
+    });
+
+    const entries = Object.entries(totals)
+        .filter(([, amount]) => amount > 0);
+
+    const total = entries.reduce((sum, [, amount]) => sum + amount, 0);
+
+    if (total <= 0) {
+        const message = document.createElement("p");
+        message.textContent =
+            "Add your expenses to see your spending chart.";
+        container.appendChild(message);
+        return;
+    }
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+
+    svg.setAttribute("viewBox", "0 0 240 240");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Expense breakdown donut chart");
+
+    const radius = 82;
+    const circumference = 2 * Math.PI * radius;
+
+    let offset = 0;
+
+    entries.forEach(([category, amount]) => {
+        const percentage = amount / total;
+        const segmentLength = percentage * circumference;
+
+        const circle = document.createElementNS(svgNS, "circle");
+
+        circle.setAttribute("cx", "120");
+        circle.setAttribute("cy", "120");
+        circle.setAttribute("r", radius);
+        circle.setAttribute("fill", "none");
+        circle.setAttribute(
+            "stroke",
+            categoryColors[category] || categoryColors["Others"]
+        );
+        circle.setAttribute("stroke-width", "36");
+        circle.setAttribute(
+            "stroke-dasharray",
+            `${segmentLength} ${circumference - segmentLength}`
+        );
+        circle.setAttribute("stroke-dashoffset", -offset);
+        circle.setAttribute("transform", "rotate(-90 120 120)");
+
+        svg.appendChild(circle);
+
+        offset += segmentLength;
+    });
+
+    // White centre of the donut
+    const centre = document.createElementNS(svgNS, "circle");
+    centre.setAttribute("cx", "120");
+    centre.setAttribute("cy", "120");
+    centre.setAttribute("r", "62");
+    centre.setAttribute("fill", "white");
+
+    svg.appendChild(centre);
+
+    const totalLabel = document.createElementNS(svgNS, "text");
+    totalLabel.setAttribute("x", "120");
+    totalLabel.setAttribute("y", "112");
+    totalLabel.setAttribute("text-anchor", "middle");
+    totalLabel.setAttribute("font-size", "11");
+    totalLabel.setAttribute("fill", "#777777");
+    totalLabel.textContent = "TOTAL SPENDING";
+
+    const totalValue = document.createElementNS(svgNS, "text");
+    totalValue.setAttribute("x", "120");
+    totalValue.setAttribute("y", "137");
+    totalValue.setAttribute("text-anchor", "middle");
+    totalValue.setAttribute("font-size", "17");
+    totalValue.setAttribute("font-weight", "bold");
+    totalValue.setAttribute("fill", "#176B50");
+    totalValue.textContent = "S$" + total.toFixed(2);
+
+    svg.appendChild(totalLabel);
+    svg.appendChild(totalValue);
+
+    container.appendChild(svg);
+
+    // Interactive category legend
+    const legend = document.createElement("div");
+    legend.className = "chart-legend";
+
+    entries.forEach(([category, amount]) => {
+        const percentage = (amount / total) * 100;
+
+        const row = document.createElement("div");
+        row.className = "chart-legend-item";
+
+        const dot = document.createElement("span");
+        dot.className = "chart-legend-dot";
+        dot.style.backgroundColor =
+            categoryColors[category] || categoryColors["Others"];
+
+        const label = document.createElement("span");
+        label.textContent = category;
+
+        const value = document.createElement("strong");
+        value.textContent =
+            `S$${amount.toFixed(2)} · ${percentage.toFixed(1)}%`;
+
+        row.appendChild(dot);
+        row.appendChild(label);
+        row.appendChild(value);
+
+        legend.appendChild(row);
+    });
+
+    container.appendChild(legend);
+}
+
+// ==========================================
+// Accumulated Savings
+// ==========================================
+
+function calculateAccumulatedSavings() {
+    let accumulated = 0;
+
+    Object.values(monthlyRecords).forEach(record => {
+        const income =
+            (Number(record.salary) || 0) +
+            (Number(record.additionalIncome) || 0);
+
+        const expensesTotal = (record.expenses || []).reduce(
+            (sum, expense) => sum + (Number(expense.amount) || 0),
+            0
+        );
+
+        accumulated += income - expensesTotal;
+    });
+
+    const formatted = accumulated.toFixed(2);
+
+    document.getElementById("accumulatedSavings").textContent = formatted;
+    document.getElementById("savingsTotal").textContent = formatted;
+}
+
+// ==========================================
+// Monthly History
+// ==========================================
+
+function renderMonthlyHistory() {
+    const container = document.getElementById("monthlyHistory");
+
+    container.innerHTML = "";
+
+    const months = Object.keys(monthlyRecords).sort().reverse();
+
+    if (months.length === 0) {
+        container.textContent = "Your monthly history will appear here.";
+        return;
+    }
+
+    months.forEach(month => {
+        const record = monthlyRecords[month];
+
+        const income =
+            (Number(record.salary) || 0) +
+            (Number(record.additionalIncome) || 0);
+
+        const totalExpenses = (record.expenses || []).reduce(
+            (sum, expense) => sum + (Number(expense.amount) || 0),
+            0
+        );
+
+        const balance = income - totalExpenses;
+
+        const card = document.createElement("div");
+        card.className = "history-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = month;
+
+        const details = document.createElement("p");
+        details.textContent =
+            `Income: S$${income.toFixed(2)} | Expenses: S$${totalExpenses.toFixed(2)} | Balance: S$${balance.toFixed(2)}`;
+
+        card.appendChild(heading);
+        card.appendChild(details);
+
+        container.appendChild(card);
+    });
+}
+
+// ==========================================
+// Download Financial Records as CSV
+// ==========================================
+
+function exportCSV() {
+    const rows = [
+        ["Month", "Type", "Category", "Description", "Amount"]
+    ];
+
+    Object.keys(monthlyRecords).sort().forEach(month => {
+        const record = monthlyRecords[month];
+
+        const salary = Number(record.salary) || 0;
+        const additionalIncome = Number(record.additionalIncome) || 0;
+
+        rows.push([
+            month,
+            "Salary",
+            "Income",
+            "Monthly Salary",
+            salary.toFixed(2)
+        ]);
+
+        rows.push([
+            month,
+            "Additional Income",
+            "Income",
+            "Additional Income",
+            additionalIncome.toFixed(2)
+        ]);
+
+        (record.expenses || []).forEach(expense => {
+            rows.push([
+                month,
+                "Expense",
+                expense.category || "Others",
+                expense.description || "",
+                (Number(expense.amount) || 0).toFixed(2)
+            ]);
+        });
+
+        const income = salary + additionalIncome;
+
+        const totalExpenses = (record.expenses || []).reduce(
+            (sum, expense) => sum + (Number(expense.amount) || 0),
+            0
+        );
+
+        rows.push([
+            month,
+            "Monthly Total",
+            "",
+            "Total Income",
+            income.toFixed(2)
+        ]);
+
+        rows.push([
+            month,
+            "Monthly Total",
+            "",
+            "Total Expenses",
+            totalExpenses.toFixed(2)
+        ]);
+
+        rows.push([
+            month,
+            "Monthly Total",
+            "",
+            "Balance",
+            (income - totalExpenses).toFixed(2)
+        ]);
+    });
+
+    const csvContent = rows.map(row =>
+        row.map(value =>
+            `"${String(value).replace(/"/g, '""')}"`
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob(
         ["\uFEFF" + csvContent],
         { type: "text/csv;charset=utf-8;" }
     );
 
-    let downloadLink = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-    let fileURL = URL.createObjectURL(file);
+    link.href = url;
+    link.download = "MySavingsSG_Financial_Records.csv";
 
-    downloadLink.href = fileURL;
-    downloadLink.download = "MySavingsSG_Financial_Records.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
-    document.body.appendChild(downloadLink);
+    URL.revokeObjectURL(url);
+}
 
-    downloadLink.click();
+// ==========================================
+// Month Selection and Initial Setup
+// ==========================================
 
-    document.body.removeChild(downloadLink);
+const monthInput = document.getElementById("selectedMonth");
 
-    URL.revokeObjectURL(fileURL);
+const today = new Date();
 
-    alert("Your financial records have been exported!");
+const thisMonth =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0");
 
+currentMonth = thisMonth;
+monthInput.value = currentMonth;
+
+// Load the selected month's information
+loadData();
+calculateSavings();
+
+// Save income automatically when changed
+document.getElementById("salary").addEventListener("change", calculateSavings);
+document.getElementById("additionalIncome").addEventListener("change", calculateSavings);
+
+// Save the current month before switching to another month
+monthInput.addEventListener("change", () => {
+    saveData();
+
+    currentMonth = monthInput.value;
+
+    loadData();
+    calculateSavings();
+});
+
+// Register the Progressive Web App service worker
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js")
+            .catch(error => {
+                console.log("Service worker registration failed:", error);
+            });
+    });
 }
