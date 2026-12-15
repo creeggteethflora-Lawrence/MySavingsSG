@@ -1,72 +1,1419 @@
-/* MySavings SG - Main Design */
+/* =================================
+   MySavings SG - Modern App Design
+================================= */
+
+:root {
+    --green: #176B50;
+    --green-dark: #10533D;
+    --green-light: #E8F5ED;
+    --gold: #D6AD59;
+    --background: #F5F7F5;
+    --white: #FFFFFF;
+    --text: #24332C;
+    --muted: #7A8981;
+    --red: #D85D58;
+    --blue: #4389D5;
+    --purple: #9270C5;
+    --border: #E7ECE8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f7f6;
     margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 650px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
+/* HEADER */
+
+.app-header {
+    background: var(--white);
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--green-light);
+    border-radius: 15px;
+    font-size: 27px;
+}
+
+.brand h1 {
+    margin: 0;
+    color: var(--green);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.brand p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MAIN CONTENT */
+
+main {
+    padding: 22px 17px;
+}
+
+.app-screen {
+    display: none;
+    animation: screenFade 0.2s ease;
+}
+
+.app-screen.active {
+    display: block;
+}
+
+@keyframes screenFade {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.page-heading h2 {
+    margin: 5px 0 0;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.eyebrow {
+    margin: 0;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.heading-icon {
+    font-size: 30px;
+}
+
+/* GENERAL CARDS */
+
+.card {
+    background: var(--white);
     padding: 20px;
-    color: #333333;
+    margin-bottom: 17px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 15px rgba(20, 60, 40, 0.04);
 }
 
-h1 {
-    color: #167d55;
-    text-align: center;
+.card h3 {
+    margin: 0 0 12px;
+    font-size: 19px;
 }
 
-p {
-    text-align: center;
-    color: #666666;
+.card-description {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 15px;
 }
-/* Financial Dashboard */
+
+/* MONTH SELECTOR */
+
+.month-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.month-selector label {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.month-selector input {
+    width: 100%;
+}
+
+/* MAIN SAVINGS CARD */
+
+.main-savings-card {
+    background: linear-gradient(
+        135deg,
+        #176B50,
+        #0E503B
+    );
+    color: white;
+    padding: 25px 22px;
+    border-radius: 22px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(23, 107, 80, 0.18);
+}
+
+.main-savings-card::after {
+    content: "";
+    position: absolute;
+    width: 145px;
+    height: 145px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    right: -40px;
+    top: -45px;
+}
+
+.main-savings-card p {
+    color: #D9EDE2;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.main-savings-card h2 {
+    font-size: clamp(29px, 8vw, 38px);
+    margin: 0;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.savings-caption {
+    display: block;
+    margin-top: 12px;
+    color: #D9EDE2;
+    font-size: 12px;
+}
+
+/* DASHBOARD */
 
 .dashboard {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    margin-top: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
 }
 
 .summary-card {
-    padding: 18px;
-    border-radius: 12px;
-    background-color: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.summary-card h3 {
-    font-size: 14px;
-    margin-top: 0;
-    color: #555555;
+    background: white;
+    padding: 17px;
+    min-width: 0;
+    border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(20, 60, 40, 0.04);
+    border: 1px solid var(--border);
 }
 
 .summary-card p {
-    font-size: 22px;
-    font-weight: bold;
-    margin-bottom: 0;
+    margin: 9px 0 7px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.summary-card h3 {
+    margin: 0;
+    font-size: clamp(17px, 4.5vw, 22px);
+    overflow-wrap: anywhere;
+}
+
+.card-icon {
+    font-size: 25px;
 }
 
 .income-card {
-    border-left: 5px solid #26965B;
+    border-top: 4px solid #26965B;
 }
 
 .expense-card {
-    border-left: 5px solid #D9534F;
+    border-top: 4px solid var(--red);
 }
 
 .balance-card {
-    border-left: 5px solid #3978C6;
+    border-top: 4px solid var(--blue);
+    grid-column: 1 / -1;
 }
 
-.accumulated-card {
-    border-left: 5px solid #26965B;
+/* SECTION HEADINGS */
+
+.section-heading {
+    margin: 25px 0 13px;
 }
 
-/* Mobile screen adjustment */
+.section-heading h3 {
+    font-size: 19px;
+    margin: 0;
+}
 
-@media (max-width: 480px) {
+/* QUICK ACTIONS */
 
-    .dashboard {
-        grid-template-columns: 1fr;
+.quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.action-button {
+    border: none;
+    padding: 16px 10px;
+    min-height: 54px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.income-action {
+    background: var(--green-light);
+    color: var(--green);
+}
+
+.expense-action {
+    background: #FCEBE8;
+    color: #B94F49;
+}
+
+.welcome-card h3 {
+    font-size: 17px;
+}
+
+.welcome-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* FORMS */
+
+.form-card {
+    padding: 22px 19px;
+}
+
+.form-card label {
+    display: block;
+    font-weight: 700;
+    font-size: 15px;
+    margin: 18px 0 9px;
+}
+
+.form-card label:first-child {
+    margin-top: 0;
+}
+
+input,
+select {
+    width: 100%;
+    min-height: 55px;
+    padding: 13px 14px;
+    border: 1.5px solid #DDE5DF;
+    border-radius: 13px;
+    background: #FAFCFA;
+    color: var(--text);
+    font-size: 17px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--green);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(23, 107, 80, 0.09);
+}
+
+input::placeholder {
+    color: #A4AEA8;
+}
+
+/* BUTTONS */
+
+.primary-button {
+    width: 100%;
+    min-height: 56px;
+    margin-top: 25px;
+    padding: 14px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    font-size: 17px;
+    font-weight: 800;
+    box-shadow: 0 5px 12px rgba(23, 107, 80, 0.15);
+}
+
+.primary-button:active,
+.action-button:active {
+    transform: scale(0.98);
+}
+
+/* INFO CARD */
+
+.info-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #FFF8E9;
+    border: 1px solid #F4E5C4;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.info-card span {
+    font-size: 22px;
+}
+
+.info-card p {
+    margin: 0;
+    color: #75613D;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* TRANSACTIONS */
+
+.transaction-card {
+    padding: 15px;
+}
+
+#expenseList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#expenseList li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+}
+
+#expenseList li:last-child {
+    border-bottom: none;
+}
+
+#expenseList li span {
+    flex: 1 1 100%;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#expenseList button {
+    border: none;
+    padding: 9px 15px;
+    border-radius: 10px;
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 700;
+}
+
+#expenseList button:last-child {
+    background: #FCEBE8;
+    color: #B94F49;
+}
+
+/* REPORTS */
+
+.pie-chart-container {
+    width: 100%;
+    min-height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px auto;
+}
+
+#expenseBreakdown {
+    margin-top: 15px;
+}
+
+#expenseBreakdown > div {
+    margin-bottom: 17px;
+}
+
+#expenseBreakdown p {
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.report-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.report-summary:last-child {
+    border-bottom: none;
+}
+
+.report-summary p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.report-summary strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+/* MORE MENU */
+
+.menu-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-align: left;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 17px;
+    margin-bottom: 12px;
+    color: var(--text);
+}
+
+.menu-card > span:first-child {
+    font-size: 26px;
+}
+
+.menu-card div {
+    flex: 1;
+}
+
+.menu-card strong {
+    font-size: 15px;
+}
+
+.menu-card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.menu-arrow {
+    font-size: 25px;
+    color: var(--muted);
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-navigation {
+    position: fixed;
+    z-index: 1000;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 650px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--border);
+    padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px rgba(20, 60, 40, 0.06);
+}
+
+.nav-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 53px;
+    background: transparent;
+    border: none;
+    color: #89958E;
+}
+
+.nav-button span {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.nav-button small {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.nav-button.active {
+    color: var(--green);
+}
+
+.nav-button.active small {
+    font-weight: 800;
+}
+
+/* MONTHLY HISTORY */
+
+#monthlyHistory > div {
+    background: white;
+    padding: 18px;
+    margin-bottom: 13px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+}
+
+#monthlyHistory h3 {
+    margin-top: 0;
+    color: var(--green);
+}
+
+#monthlyHistory p {
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* TABLETS AND LARGE SCREENS */
+
+@media (min-width: 700px) {
+    .app-container {
+        max-width: 760px;
     }
 
+    main {
+        padding: 28px;
+    }
+
+    .bottom-navigation {
+        max-width: 760px;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .balance-card {
+        grid-column: auto;
+    }
+}
+
+/* SMALL SMARTPHONES */
+
+@media (max-width: 360px) {
+    main {
+        padding: 16px 12px;
+    }
+
+    .app-header {
+        padding: 15px;
+    }
+
+    .summary-card {
+        padding: 13px;
+    }
+
+    .summary-card h3 {
+        font-size: 16px;
+    }
+
+    .nav-button small {
+        font-size: 10px;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   MySavings SG - Premium Visual Refinements
+========================================== */
+
+/* Softer app background */
+
+body {
+    background:
+        linear-gradient(180deg, #F1F6F2 0%, #F8FAF8 45%, #F3F6F3 100%);
+}
+
+/* Refined brand header */
+
+.app-header {
+    padding: 22px 20px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 3px 14px rgba(20, 60, 40, 0.035);
+}
+
+.brand-icon {
+    background: linear-gradient(145deg, #E5F3E8, #D3E9D8);
+    border: 1px solid #D5E8D8;
+    box-shadow: 0 4px 10px rgba(23, 107, 80, 0.08);
+}
+
+.brand h1 {
+    letter-spacing: -0.5px;
+}
+
+/* More elegant page headings */
+
+.page-heading h2 {
+    letter-spacing: -0.8px;
+}
+
+.eyebrow {
+    letter-spacing: 1.5px;
+}
+
+/* Premium savings card */
+
+.main-savings-card {
+    background:
+        radial-gradient(circle at 95% 5%, rgba(214, 173, 89, 0.19), transparent 32%),
+        linear-gradient(135deg, #197653 0%, #10553D 55%, #0B4433 100%);
+    border: 1px solid rgba(214, 173, 89, 0.22);
+    box-shadow: 0 12px 26px rgba(16, 83, 61, 0.18);
+    padding: 28px 24px;
+}
+
+.main-savings-card h2 {
+    letter-spacing: -1px;
+}
+
+.main-savings-card p {
+    font-size: 14px;
+    letter-spacing: 0.2px;
+}
+
+.savings-caption {
+    color: #E4D5A9;
+}
+
+/* Refined financial summary cards */
+
+.summary-card {
+    border-radius: 19px;
+    padding: 19px 16px;
+    box-shadow: 0 5px 16px rgba(30, 65, 45, 0.055);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card p {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.summary-card h3 {
+    font-size: clamp(18px, 4.5vw, 23px);
+    letter-spacing: -0.5px;
+    color: #263A30;
+}
+
+.card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 14px;
+    background: #EFF6F0;
+    margin-bottom: 5px;
+}
+
+.income-card {
+    border-top: 4px solid #32966A;
+    background: linear-gradient(160deg, #FFFFFF, #F5FBF6);
+}
+
+.expense-card {
+    border-top: 4px solid #D96C65;
+    background: linear-gradient(160deg, #FFFFFF, #FFF7F5);
+}
+
+.balance-card {
+    border-top: 4px solid #568ACB;
+    background: linear-gradient(160deg, #FFFFFF, #F5F8FD);
+}
+
+/* More attractive buttons */
+
+.primary-button {
+    background: linear-gradient(135deg, #197653, #10553D);
+    box-shadow: 0 6px 15px rgba(23, 107, 80, 0.20);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.primary-button:active {
+    transform: scale(0.98);
+    box-shadow: 0 3px 8px rgba(23, 107, 80, 0.15);
+}
+
+.action-button {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.035);
+}
+
+/* Refined bottom navigation */
+
+.bottom-navigation {
+    background: rgba(255, 255, 255, 0.98);
+    border-top: 1px solid #E5ECE6;
+    box-shadow: 0 -5px 20px rgba(25, 65, 42, 0.075);
+    padding-top: 11px;
+}
+
+.nav-button {
+    border-radius: 14px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-button span {
+    font-size: 21px;
+}
+
+.nav-button.active {
+    background: #EAF5ED;
+    color: #176B50;
+}
+
+.nav-button.active small {
+    font-weight: 800;
+}
+
+/* More polished general cards */
+
+.card {
+    border-color: #E5ECE6;
+    box-shadow: 0 5px 18px rgba(25, 65, 42, 0.045);
+}
+
+.menu-card {
+    box-shadow: 0 3px 12px rgba(25, 65, 42, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.menu-card:active {
+    transform: scale(0.99);
+}
+
+/* Better spacing on small phones */
+
+@media (max-width: 480px) {
+    .main-savings-card {
+        padding: 25px 20px;
+    }
+
+    .summary-card {
+        padding: 16px 13px;
+    }
+
+    .bottom-navigation {
+        padding-left: 7px;
+        padding-right: 7px;
+    }
+}
+
+/* Professional SVG dashboard icons */
+
+.card-icon {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+}
+
+.card-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.income-card .card-icon {
+    color: #23865A;
+    background: #E5F4E9;
+}
+
+.expense-card .card-icon {
+    color: #D45E59;
+    background: #FCEAE8;
+}
+
+.balance-card .card-icon {
+    color: #4389D5;
+    background: #EAF1FC;
+}
+
+/* Bottom navigation SVG icons */
+
+.nav-button span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+}
+
+.nav-button span svg {
+    width: 23px;
+    height: 23px;
+}
+
+.nav-button.active span svg {
+    stroke-width: 2.2;
+}
+/* FINAL LAYOUT AND ICON CORRECTIONS */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.summary-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.balance-card {
+    grid-column: 1 / -1;
+}
+
+.card-icon {
+    flex-shrink: 0;
+}
+
+.card-icon svg,
+.nav-button span svg {
+    display: block;
+}
+
+.nav-button span {
+    flex-shrink: 0;
+}
+
+.nav-button span svg {
+    width: 23px;
+    height: 23px;
+}
+
+.nav-button {
+    overflow: hidden;
+}
+
+@media (min-width: 700px) {
+    .dashboard {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .balance-card {
+        grid-column: auto;
+    }
+}
+/* HOME DASHBOARD - PREMIUM SAVINGS CARD */
+
+.main-savings-card {
+    background: linear-gradient(135deg, #10533D, #176B50 65%, #23815E);
+    color: #FFFFFF;
+    padding: 28px 24px;
+    border-radius: 22px;
+    margin: 20px 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(16, 83, 61, 0.18);
+}
+
+.main-savings-card p {
+    color: #E4F0E9;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 0 12px;
+    text-align: left;
+}
+
+.main-savings-card h2 {
+    color: #FFFFFF;
+    font-size: clamp(28px, 7vw, 36px);
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.8px;
+}
+
+.main-savings-card h2 span {
+    color: #F0D69B;
+}
+
+.main-savings-card .savings-caption {
+    display: block;
+    color: #D5E8DC;
+    font-size: 12px;
+    margin-top: 12px;
+}
+/* HOME DASHBOARD - PREMIUM SUMMARY CARDS */
+
+.summary-card {
+    background: #FFFFFF;
+    padding: 20px 16px;
+    border-radius: 18px;
+    border: 1px solid #E9EFEB;
+    box-shadow: 0 5px 16px rgba(25, 65, 45, 0.06);
+    gap: 10px;
+}
+
+.summary-card p {
+    color: #69766F;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 4px 0;
+}
+
+.summary-card h3 {
+    color: #24382E;
+    font-size: clamp(18px, 4.5vw, 23px);
+    font-weight: 700;
+    margin: 2px 0 0;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+}
+
+.income-card {
+    border-top: 3px solid #48A879;
+}
+
+.expense-card {
+    border-top: 3px solid #DF7770;
+}
+
+.balance-card {
+    border-top: 3px solid #6598D8;
+}
+
+.summary-card .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+}
+
+.summary-card .card-icon svg {
+    width: 23px;
+    height: 23px;
+}
+/* HOME DASHBOARD - PREMIUM QUICK ACTIONS */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 22px;
+}
+
+.action-button {
+    min-height: 54px;
+    border: none;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.income-action {
+    background: #176B50;
+    color: #FFFFFF;
+    box-shadow: 0 5px 12px rgba(23, 107, 80, 0.18);
+}
+
+.expense-action {
+    background: #FCEDEA;
+    color: #B94F49;
+    border: 1px solid #F2D4CF;
+}
+
+.action-button:active {
+    transform: scale(0.97);
+}
+/* HOME DASHBOARD - PREMIUM WELCOME CARD */
+
+.welcome-card {
+    background: linear-gradient(135deg, #FFFFFF, #F0F7F2);
+    border: 1px solid #E0EBE3;
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: 0 5px 16px rgba(25, 65, 45, 0.05);
+}
+
+.welcome-card h3 {
+    color: #176B50;
+    font-size: 17px;
+    line-height: 1.4;
+    margin: 0 0 9px;
+}
+
+.welcome-card p {
+    color: #69766F;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+    text-align: left;
+}
+/* INCOME SCREEN - PREMIUM FORM DESIGN */
+
+#incomeScreen .form-card {
+    background: #FFFFFF;
+    padding: 24px 20px;
+    border: 1px solid #E5EDE7;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(25, 65, 45, 0.06);
+}
+
+#incomeScreen .form-card label {
+    display: block;
+    color: #40594A;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 18px 0 9px;
+}
+
+#incomeScreen .form-card label:first-child {
+    margin-top: 0;
+}
+
+#incomeScreen .form-card input {
+    width: 100%;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 14px 15px;
+    border: 1px solid #DCE7DF;
+    border-radius: 13px;
+    background: #F8FBF8;
+    color: #263B30;
+    font-size: 16px;
+    outline: none;
+}
+
+#incomeScreen .form-card input:focus {
+    border-color: #23815E;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(35, 129, 94, 0.10);
+}
+/* INCOME SCREEN - SAVE BUTTON */
+
+#incomeScreen .primary-button {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 24px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #176B50, #23815E);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 6px 14px rgba(23, 107, 80, 0.18);
+    cursor: pointer;
+}
+
+#incomeScreen .primary-button:active {
+    transform: scale(0.98);
+}
+/* INCOME SCREEN - INFORMATION CARD */
+
+#incomeScreen .info-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 17px;
+    margin-top: 18px;
+    background: #EDF6F0;
+    border: 1px solid #DCECE1;
+    border-radius: 16px;
+}
+
+#incomeScreen .info-card span {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+#incomeScreen .info-card p {
+    color: #52695A;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+    text-align: left;
+}
+/* EXPENSES SCREEN - PREMIUM FORM DESIGN */
+
+#expensesScreen .form-card {
+    background: #FFFFFF;
+    padding: 24px 20px;
+    border: 1px solid #F0E3E1;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(65, 45, 35, 0.06);
+}
+
+#expensesScreen .form-card label {
+    display: block;
+    color: #594744;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 18px 0 9px;
+}
+
+#expensesScreen .form-card label:first-child {
+    margin-top: 0;
+}
+
+#expensesScreen .form-card input,
+#expensesScreen .form-card select {
+    width: 100%;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 14px 15px;
+    border: 1px solid #E9DDDA;
+    border-radius: 13px;
+    background: #FCF9F8;
+    color: #3E302D;
+    font-size: 16px;
+    outline: none;
+}
+
+#expensesScreen .form-card input:focus,
+#expensesScreen .form-card select:focus {
+    border-color: #D4776E;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(212, 119, 110, 0.10);
+}
+/* EXPENSES SCREEN - SAVE BUTTON */
+
+#expensesScreen .primary-button {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 24px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #D4776E, #C65F57);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 6px 14px rgba(198, 95, 87, 0.18);
+    cursor: pointer;
+}
+
+#expensesScreen .primary-button:active {
+    transform: scale(0.98);
+}
+/* EXPENSES SCREEN - RECENT TRANSACTIONS */
+
+#expensesScreen #expenseList {
+    margin-top: 18px;
+}
+
+#expensesScreen #expenseList > div {
+    background: #FFFFFF;
+    border: 1px solid #F0E6E3;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(65, 45, 35, 0.04);
+}
+
+#expensesScreen #expenseList button {
+    min-height: 36px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 8px 6px 0 0;
+}
+/* EXPENSES SCREEN - EDIT AND DELETE BUTTONS */
+
+#expensesScreen #expenseList button:first-of-type {
+    background: #EAF1FC;
+    color: #3976B9;
+    border: 1px solid #D6E4F7;
+}
+
+#expensesScreen #expenseList button:last-of-type {
+    background: #FCEAE8;
+    color: #C65F57;
+    border: 1px solid #F2D4CF;
+}
+
+#expensesScreen #expenseList button:active {
+    transform: scale(0.96);
+}
+/* REPORTS SCREEN - EXPENSE CHART CARD */
+
+#reportsScreen #expensePieChart {
+    background: #FFFFFF;
+    border: 1px solid #E5EDE7;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 18px 0;
+    box-shadow: 0 6px 18px rgba(25, 65, 45, 0.06);
+    min-height: 220px;
+    box-sizing: border-box;
+}
+/* REPORTS SCREEN - EXPENSE BREAKDOWN */
+
+#reportsScreen #expenseBreakdown {
+    background: #FFFFFF;
+    border: 1px solid #E5EDE7;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 18px 0;
+    box-shadow: 0 6px 18px rgba(25, 65, 45, 0.05);
+}
+
+#reportsScreen #expenseBreakdown h3 {
+    color: #176B50;
+    font-size: 17px;
+    margin: 0 0 18px;
+}
+
+#reportsScreen #expenseBreakdown p {
+    color: #52645A;
+    font-size: 13px;
+    line-height: 1.6;
+}
+/* REPORTS SCREEN - FINANCIAL SUMMARY */
+
+#reportsScreen .summary-card {
+    background: #FFFFFF;
+    border: 1px solid #E5EDE7;
+    border-radius: 17px;
+    padding: 18px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(25, 65, 45, 0.05);
+}
+
+#reportsScreen .summary-card p {
+    color: #69766F;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#reportsScreen .summary-card h3 {
+    color: #24382E;
+    font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+/* MORE SCREEN - PREMIUM MENU CARDS */
+
+#moreScreen .more-menu button {
+    width: 100%;
+    min-height: 66px;
+    padding: 16px 18px;
+    margin-bottom: 13px;
+    background: #FFFFFF;
+    color: #294536;
+    border: 1px solid #E3EBE5;
+    border-radius: 17px;
+    box-shadow: 0 4px 14px rgba(25, 65, 45, 0.06);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+#moreScreen .more-menu button:active {
+    transform: scale(0.98);
+}
+/* SAVINGS SCREEN - PREMIUM SAVINGS CARD */
+
+#savingsScreen {
+    background: #F5F7F5;
+}
+
+#savingsScreen .summary-card {
+    background: linear-gradient(135deg, #10533D, #176B50 65%, #23815E);
+    color: #FFFFFF;
+    padding: 28px 22px;
+    border: none;
+    border-radius: 22px;
+    box-shadow: 0 10px 24px rgba(16, 83, 61, 0.16);
+}
+
+#savingsScreen .summary-card p {
+    color: #E4F0E9;
+    font-size: 14px;
+}
+
+#savingsScreen .summary-card h2,
+#savingsScreen .summary-card h3 {
+    color: #FFFFFF;
+    font-size: 30px;
+    font-weight: 700;
+}
+/* MONTHLY HISTORY - PREMIUM RECORD CARDS */
+
+#historyScreen #monthlyHistory {
+    margin-top: 18px;
+}
+
+#historyScreen #monthlyHistory > div {
+    background: #FFFFFF;
+    border: 1px solid #E3EBE5;
+    border-radius: 16px;
+    padding: 17px;
+    margin-bottom: 13px;
+    box-shadow: 0 4px 14px rgba(25, 65, 45, 0.05);
+}
+
+#historyScreen #monthlyHistory h3 {
+    color: #176B50;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+#historyScreen #monthlyHistory p {
+    color: #52645A;
+    font-size: 14px;
+    line-height: 1.7;
 }
