@@ -2,103 +2,472 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
     <title>MySavings SG</title>
+
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon.png">
-    <meta name="theme-color" content="#167d55">
 
+    <meta name="theme-color" content="#176B50">
 </head>
+
 <body>
 
-    <h1>MySavings SG</h1>
-    <p>Your Personal Monthly Savings Tracker</p>
-    <hr>
-    <h2>Select Month</h2>
+<div class="app-container">
 
-<label>Choose Month</label>
-<input type="month" id="selectedMonth">
-
-<h2>Monthly Income</h2>
-
-<label>Monthly Salary (SGD)</label>
-<input type="number" id="salary" placeholder="Enter your salary">
-
-<label>Additional Income (SGD)</label>
-<input type="number" id="additionalIncome" placeholder="Enter additional income">
-
-<button onclick="calculateSavings()">Calculate Savings</button>
-
-<h2>Monthly Expenses</h2>
-<label>Expense Category</label>
-
-<select id="category">
-    <option value="Food & Drinks">Food & Drinks</option>
-    <option value="Transport">Transport</option>
-    <option value="Utilities">Utilities Bills</option>
-    <option value="Medical">Medical</option>
-    <option value="Personal Grooming">Personal Grooming</option>
-    <option value="Shopping">Shopping</option>
-    <option value="Others">Others</option>
-</select>
-
-<label>Expense Amount (SGD)</label>
-<input type="number" id="expenseAmount" placeholder="Enter expense amount">
-
-<label>Expense Description</label>
-<input type="text" id="description" placeholder="Example: Lunch, MRT, electricity">
-
-<button onclick="addExpense()">Add Expense</button>
-<hr>
-
-<h2>Expense Breakdown</h2>
-
-<div id="expenseBreakdown"></div>
-<h2>Expense Records</h2>
-
-<ul id="expenseList"></ul>
-<hr>
-
-<hr>
-
-<h2>Financial Dashboard</h2>
-
-<div class="dashboard">
-
-    <div class="summary-card income-card">
-        <h3>Total Income</h3>
-        <p>S$<span id="totalIncome">0.00</span></p>
-    </div>
-
-    <div class="summary-card expense-card">
-        <h3>Total Expenses</h3>
-        <p>S$<span id="totalExpenses">0.00</span></p>
-    </div>
-
-    <div class="summary-card balance-card">
-        <h3>Monthly Balance</h3>
-        <p>S$<span id="balance">0.00</span></p>
-    </div>
-
-    <div class="summary-card accumulated-card">
-        <h3>Accumulated Savings</h3>
-        <p>S$<span id="accumulatedSavings">0.00</span></p>
-    </div>
+    <!-- APP HEADER -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-icon">🌳</div>
+            <div>
+                <h1>MySavings SG</h1>
+                <p>Your money, better managed.</p>
+            </div>
+        </div>
+    </header>
 
 
-<hr>
+    <!-- HOME SCREEN -->
+    <main>
 
-<hr>
+        <section id="homeScreen" class="app-screen active">
 
-<h2>Accumulated Savings</h2>
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
+                    <h2>Dashboard</h2>
+                </div>
+            </div>
 
-<h2>S$<span id="accumulatedSavings">0.00</span></h2>
-<button onclick="exportCSV()">Download Financial Records (CSV)</button>
-<h2>Monthly History</h2>
+            <div class="month-selector card">
+                <label for="selectedMonth">Financial month</label>
+                <input type="month" id="selectedMonth">
+            </div>
 
-<div id="monthlyHistory"></div>
+            <div class="main-savings-card">
+                <p>Total Accumulated Savings</p>
+                <h2>S$ <span id="accumulatedSavings">0.00</span></h2>
+                <span class="savings-caption">
+                    Your recorded savings progress
+                </span>
+            </div>
 
-    <script src="app.js"></script>
+            <div class="dashboard">
+
+                <div class="summary-card income-card">
+                    <span class="card-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="6" width="18" height="14" rx="2"
+                                  fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M3 10h18M16 15h2"
+                                  fill="none" stroke="currentColor" stroke-width="1.8"
+                                  stroke-linecap="round"/>
+                            <path d="M7 6V4h10v2"
+                                  fill="none" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                    </span>
+                    <p>Total Income</p>
+                    <h3>S$<span id="totalIncome">0.00</span></h3>
+                </div>
+
+<div class="summary-card expense-card">
+    <span class="card-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"
+                  fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linejoin="round"/>
+            <path d="M9 8h6M9 12h6M9 16h3"
+                  fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round"/>
+        </svg>
+    </span>
+    <p>Total Expenses</p>
+    <h3>S$<span id="totalExpenses">0.00</span></h3>
+</div>
+            
+<div class="summary-card balance-card">
+                    <span class="card-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 17l6-6 4 3 8-9"
+                                  fill="none" stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                            <path d="M15 5h6v6"
+                                  fill="none" stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <p>Monthly Balance</p>
+                    <h3>S$<span id="balance">0.00</span></h3>
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+                <h3>Quick Actions</h3>
+            </div>
+
+            <div class="quick-actions">
+                <button class="action-button income-action"
+                        onclick="showScreen('income')">
+                    + Add Income
+                </button>
+
+                <button class="action-button expense-action"
+                        onclick="showScreen('expenses')">
+                    + Add Expense
+                </button>
+            </div>
+
+            <div class="card welcome-card">
+                <h3>Manage your money with confidence.</h3>
+                <p>
+                    Keep track of your income, expenses
+                    and monthly savings in one place.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- INCOME SCREEN -->
+        <section id="incomeScreen" class="app-screen">
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">MONEY RECEIVED</p>
+                    <h2>My Income</h2>
+                </div>
+                <span class="heading-icon">💰</span>
+            </div>
+
+            <div class="card form-card">
+
+                <label for="salary">Monthly Salary (SGD)</label>
+                <input type="number"
+                       id="salary"
+                       placeholder="Enter your salary"
+                       min="0"
+                       step="0.01"
+                       inputmode="decimal">
+
+                <label for="additionalIncome">
+                    Additional Income (SGD)
+                </label>
+                <input type="number"
+                       id="additionalIncome"
+                       placeholder="Enter additional income"
+                       min="0"
+                       step="0.01"
+                       inputmode="decimal">
+
+                <button class="primary-button"
+                        onclick="calculateSavings()">
+                    Save Income
+                </button>
+
+            </div>
+
+            <div class="info-card">
+                <span>💡</span>
+                <p>
+                    Enter your monthly salary and any
+                    additional income received.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- EXPENSES SCREEN -->
+        <section id="expensesScreen" class="app-screen">
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">MONEY SPENT</p>
+                    <h2>My Expenses</h2>
+                </div>
+                <span class="heading-icon">🧾</span>
+            </div>
+
+            <div class="card form-card">
+
+                <label for="category">Expense Category</label>
+
+                <select id="category">
+                    <option value="Food & Drinks">🍜 Food & Drinks</option>
+                    <option value="Transport">🚗 Transport</option>
+                    <option value="Utilities">💡 Utilities Bills</option>
+                    <option value="Medical">❤️ Medical</option>
+                    <option value="Personal Grooming">
+                        ✂️ Personal Grooming
+                    </option>
+                    <option value="Shopping">🛍️ Shopping</option>
+                    <option value="Others">📦 Others</option>
+                </select>
+
+                <label for="expenseAmount">
+                    Expense Amount (SGD)
+                </label>
+
+                <input type="number"
+                       id="expenseAmount"
+                       placeholder="0.00"
+                       min="0"
+                       step="0.01"
+                       inputmode="decimal">
+
+                <label for="description">
+                    Description
+                </label>
+
+                <input type="text"
+                       id="description"
+                       placeholder="e.g. Lunch, MRT, electricity">
+
+                <button class="primary-button"
+                        onclick="addExpense()">
+                    + Save Expense
+                </button>
+
+            </div>
+
+            <div class="section-heading">
+                <h3>Recent Transactions</h3>
+            </div>
+
+            <div class="card transaction-card">
+                <ul id="expenseList"></ul>
+            </div>
+
+        </section>
+
+
+        <!-- REPORTS SCREEN -->
+        <section id="reportsScreen" class="app-screen">
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">UNDERSTAND YOUR SPENDING</p>
+                    <h2>Reports & Analytics</h2>
+                </div>
+                <span class="heading-icon">📊</span>
+            </div>
+
+            <div class="card">
+                <h3>Expense Breakdown</h3>
+                <p class="card-description">
+                    See where your money goes each month.
+                </p>
+
+                <div id="expensePieChart"
+                     class="pie-chart-container">
+                    Your expense chart will appear here.
+                </div>
+
+                <div id="expenseBreakdown"></div>
+            </div>
+
+            <div class="card">
+                <h3>Monthly Financial Summary</h3>
+
+                <div class="report-summary">
+                    <p>Total Income</p>
+                    <strong>
+                        S$<span id="reportIncome">0.00</span>
+                    </strong>
+                </div>
+
+                <div class="report-summary">
+                    <p>Total Expenses</p>
+                    <strong>
+                        S$<span id="reportExpenses">0.00</span>
+                    </strong>
+                </div>
+
+                <div class="report-summary">
+                    <p>Monthly Balance</p>
+                    <strong>
+                        S$<span id="reportBalance">0.00</span>
+                    </strong>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- MORE SCREEN -->
+        <section id="moreScreen" class="app-screen">
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">ADDITIONAL FEATURES</p>
+                    <h2>More</h2>
+                </div>
+                <span class="heading-icon">⚙️</span>
+            </div>
+
+            <button class="menu-card"
+                    onclick="showScreen('savings')">
+                <span>🌳</span>
+                <div>
+                    <strong>Accumulated Savings</strong>
+                    <p>View your savings progress.</p>
+                </div>
+                <span class="menu-arrow">›</span>
+            </button>
+
+            <button class="menu-card"
+                    onclick="showScreen('history')">
+                <span>📅</span>
+                <div>
+                    <strong>Monthly History</strong>
+                    <p>Review previous months.</p>
+                </div>
+                <span class="menu-arrow">›</span>
+            </button>
+
+            <button class="menu-card"
+                    onclick="exportCSV()">
+                <span>📥</span>
+                <div>
+                    <strong>Download Financial Records</strong>
+                    <p>Export your records as a CSV file.</p>
+                </div>
+                <span class="menu-arrow">›</span>
+            </button>
+
+        </section>
+
+
+        <!-- SAVINGS SCREEN -->
+        <section id="savingsScreen" class="app-screen">
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">YOUR FINANCIAL PROGRESS</p>
+                    <h2>My Savings</h2>
+                </div>
+            </div>
+
+            <div class="main-savings-card">
+                <p>Total Accumulated Savings</p>
+                <h2>S$ <span id="savingsTotal">0.00</span></h2>
+            </div>
+
+            <div class="info-card">
+                <span>ℹ️</span>
+                <p>
+                    This figure represents the accumulated
+                    monthly surplus recorded in the app.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY SCREEN -->
+        <section id="historyScreen" class="app-screen">
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">YOUR PAST RECORDS</p>
+                    <h2>Monthly History</h2>
+                </div>
+            </div>
+
+            <div id="monthlyHistory"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- BOTTOM NAVIGATION -->
+<!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-navigation">
+
+        <button class="nav-button active"
+                onclick="showScreen('home')">
+            <span>
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5L12 3l9 7.5"/>
+                    <path d="M5 9.5V21h14V9.5"/>
+                    <path d="M9 21v-7h6v7"/>
+                </svg>
+            </span>
+            <small>Home</small>
+        </button>
+
+        <button class="nav-button"
+                onclick="showScreen('income')">
+            <span>
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="6" width="18" height="14" rx="2"/>
+                    <path d="M3 10h18M16 15h2"/>
+                    <path d="M7 6V4h10v2"/>
+                </svg>
+            </span>
+            <small>Income</small>
+        </button>
+
+        <button class="nav-button"
+                onclick="showScreen('expenses')">
+            <span>
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/>
+                    <path d="M9 8h6M9 12h6M9 16h3"/>
+                </svg>
+            </span>
+            <small>Expenses</small>
+        </button>
+
+        <button class="nav-button"
+                onclick="showScreen('reports')">
+            <span>
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 20V10"/>
+                    <path d="M10 20V4"/>
+                    <path d="M16 20v-7"/>
+                    <path d="M22 20H2"/>
+                </svg>
+            </span>
+            <small>Reports</small>
+        </button>
+
+        <button class="nav-button"
+                onclick="showScreen('more')">
+            <span>
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="5" cy="12" r="1"/>
+                    <circle cx="12" cy="12" r="1"/>
+                    <circle cx="19" cy="12" r="1"/>
+                </svg>
+            </span>
+            <small>More</small>
+        </button>
+
+    </nav>    
+
+</div>
+
+<script src="app.js"></script>
+
 </body>
 </html>
